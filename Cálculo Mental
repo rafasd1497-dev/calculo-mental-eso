@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrena tu Mente - Matemáticas ESO</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f39c12;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        #stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background: #34495e;
+            font-size: 0.9rem;
+        }
+
+        #display {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #operation {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        #user-input {
+            font-size: 2rem;
+            min-height: 3rem;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            width: 80%;
+            text-align: center;
+        }
+
+        #keyboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 20px;
+            background: var(--light);
+        }
+
+        button {
+            padding: 15px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: var(--dark);
+            box-shadow: 0 4px 0 #bdc3c7;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        button.action { background: var(--secondary); color: white; box-shadow: 0 4px 0 #d35400; }
+        button.confirm { background: var(--success); color: white; box-shadow: 0 4px 0 #27ae60; grid-column: span 2; }
+        button.delete { background: var(--error); color: white; box-shadow: 0 4px 0 #c0392b; }
+
+        .feedback {
+            animation: pop 0.3s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <header>
+        <h2 style="margin:0">Cálculo Mental ESO</h2>
+    </header>
+    
+    <div id="stats">
+        <span>Nivel: <b id="level-display">1</b></span>
+        <span>Racha: <b id="streak-display">0</b></span>
+        <span>Aciertos: <b id="score-display">0</b></span>
+    </div>
+
+    <div id="display">
+        <div id="operation">Cargando...</div>
+        <div id="user-input"></div>
+    </div>
+
+    <div id="keyboard">
+        <button onclick="addInput('1')">1</button>
+        <button onclick="addInput('2')">2</button>
+        <button onclick="addInput('3')">3</button>
+        <button onclick="addInput('4')">4</button>
+        <button onclick="addInput('5')">5</button>
+        <button onclick="addInput('6')">6</button>
+        <button onclick="addInput('7')">7</button>
+        <button onclick="addInput('8')">8</button>
+        <button onclick="addInput('9')">9</button>
+        <button class="action" onclick="addInput('-')">-</button>
+        <button onclick="addInput('0')">0</button>
+        <button class="delete" onclick="deleteInput()">⌫</button>
+        <button class="confirm" onclick="checkAnswer()">COMPROBAR</button>
+    </div>
+</div>
+
+<script>
+    let currentAnswer = 0;
+    let score = 0;
+    let streak = 0;
+    let level = 1;
+    const inputDiv = document.getElementById('user-input');
+
+    function generateOperation() {
+        let opText = "";
+        let result = 0;
+
+        // Lógica de dificultad adaptativa
+        if (level === 1) { // Sumas y restas básicas (-10 a 10)
+            let a = rand(-10, 10);
+            let b = rand(-10, 10);
+            opText = `${a} + (${b})`;
+            result = a + b;
+        } 
+        else if (level === 2) { // Restas con negativos
+            let a = rand(-20, 20);
+            let b = rand(-20, 20);
+            opText = `${a} - (${b})`;
+            result = a - b;
+        }
+        else if (level === 3) { // Multiplicaciones básicas
+            let a = rand(-10, 10);
+            let b = rand(-5, 5);
+            opText = `${a} · (${b})`;
+            result = a * b;
+        }
+        else { // Operaciones combinadas sencillas
+            let a = rand(-5, 5);
+            let b = rand(-5, 5);
+            let c = rand(-10, 10);
+            opText = `${a} · (${b}) + (${c})`;
+            result = (a * b) + c;
+        }
+
+        document.getElementById('operation').innerText = opText.replace(/\+\s\(-/g, "- ").replace(/\-\s\(-/g, "+ ");
+        currentAnswer = result;
+        inputDiv.innerText = "";
+    }
+
+    function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function addInput(char) {
+        // Evitar múltiples signos menos
+        if (char === '-' && inputDiv.innerText.includes('-')) return;
+        inputDiv.innerText += char;
+    }
+
+    function deleteInput() {
+        inputDiv.innerText = inputDiv.innerText.slice(0, -1);
+    }
+
+    function checkAnswer() {
+        const userVal = parseInt(inputDiv.innerText);
+        
+        if (userVal === currentAnswer) {
+            score++;
+            streak++;
+            if (streak >= 3) { 
+                level = Math.min(level + 1, 5); 
+                streak = 0; 
+            }
+            showFeedback(true);
+        } else {
+            streak = 0;
+            level = Math.max(level - 1, 1);
+            showFeedback(false);
+        }
+
+        updateStats();
+        generateOperation();
+    }
+
+    function showFeedback(isCorrect) {
+        const display = document.getElementById('display');
+        const originalBg = display.style.backgroundColor;
+        display.style.backgroundColor = isCorrect ? '#d4edda' : '#f8d7da';
+        setTimeout(() => {
+            display.style.backgroundColor = originalBg;
+        }, 300);
+    }
+
+    function updateStats() {
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('streak-display').innerText = streak;
+        document.getElementById('level-display').innerText = level;
+    }
+
+    // Iniciar juego
+    generateOperation();
+</script>
+
+</body>
+</html>
